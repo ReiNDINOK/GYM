@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>GYM RPG Tracker · Тренировки</title>
+<style>
+:root{color-scheme:dark;--bg:#090e19;--surface:#121b2a;--deep:#0c1422;--line:#28374c;--muted:#a3b2c9;--ink:#f2f6ff;--accent:#68c9ff;--rgb:66,173,255;--gold:#ffce7c;--r:18px}
+body[data-phase="2"]{--accent:#ff8383;--rgb:255,74,79}
+body[data-phase="3"]{--accent:#6fe3a6;--rgb:47,209,133}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse 80% 480px at 75% -100px,rgba(var(--rgb),.095),transparent),var(--bg);min-height:100vh;color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button,summary,select{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;background:none;transition:background .16s,color .16s,border-color .16s,transform .16s}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.58;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.icon{display:inline-block;width:1.18em;height:1.18em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;flex-shrink:0;vertical-align:-.22em}
+.wrap{max-width:1160px;margin:0 auto;padding:24px 26px 40px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.22}
+h1{font-size:25px;letter-spacing:-.85px}
+h2{font-size:23px;letter-spacing:-.6px}
+h3{font-size:16px;letter-spacing:-.12px}
+.muted,.sub{color:var(--muted)}
+.sub{font-size:13px;margin-top:5px}
+.row{display:flex;align-items:center;gap:9px}
+.split{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.eyebrow{font-size:11px;font-weight:750;letter-spacing:1.55px;text-transform:uppercase;line-height:1.35}
+header{display:flex;align-items:center;gap:25px;margin:0 0 22px}
+.brand{display:flex;align-items:center;gap:13px;flex:1}
+.emblem{width:47px;height:51px;color:var(--accent);flex:none}
+.brand h1 span{font-weight:500;letter-spacing:-.6px;color:#bacbe2}
+#phaseCaption{font-size:13px;color:var(--accent);font-weight:550;margin-top:4px}
+.level{flex:0 1 295px;min-width:200px;font-size:14px}
+.level .icon,.wins .icon,.gold{color:var(--gold)}
+.level .icon{font-size:17px}
+#levelXP{font-size:13px}
+#levelName{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.level .split{flex-wrap:wrap;gap:3px 9px}
+.level .row{min-width:0}
+#levelXP{color:var(--accent);font-weight:700;overflow-wrap:anywhere}
+.level-foot span{min-width:0}
+.wins strong{overflow-wrap:anywhere}
+.level-foot{margin-top:5px;color:var(--muted);font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+#xpTotal{font-weight:600;color:var(--ink)}
+#logList summary{padding:4px;color:var(--accent);font-size:13px;display:list-item;list-style:revert}
+#logList details p{font-size:12px;color:var(--muted);padding:7px 4px;overflow-wrap:anywhere}
+#newCycle{color:var(--accent);border-color:rgba(var(--rgb),.38)}
+#newCycle:enabled:hover{background:rgba(var(--rgb),.12)}
+#cycleHelp{margin:0 0 6px;font-size:13px}
+@media(max-width:480px){.level-foot{font-size:11px}}
+.bar{height:6px;border-radius:8px;overflow:hidden;background:#253145;margin-top:9px}
+#xpBar{height:100%;background:var(--accent);width:0;transition:width .25s}
+.wins{padding-left:24px;border-left:1px solid var(--line);font-size:14px;gap:10px}
+.wins .icon{font-size:21px}
+.wins strong{font-size:17px}
+.settings{border:1px solid var(--line);padding:10px;color:var(--muted);border-radius:11px;background:var(--surface)}
+.settings:hover,.light:hover{color:var(--ink);border-color:var(--accent)}
+.box{border-radius:var(--r);background:var(--surface);border:1px solid var(--line);min-width:0}
+nav{display:flex;align-items:center;gap:20px;padding:12px 15px;margin-bottom:18px}
+.select{position:relative;display:flex;align-items:center;color:var(--muted)}
+.select select{appearance:none;-webkit-appearance:none;padding:0 28px 0 11px;border-radius:9px;border:1px solid #35455c;color:var(--ink);background:var(--deep);width:100%;height:41px}
+.select .arrow,.select .front{pointer-events:none;position:absolute;right:10px;font-size:12px}
+.select .front{left:12px;font-size:15px;color:var(--accent)}
+.select.week select{padding:0 31px 0 38px;font-weight:600;font-size:14px;height:42px}
+#dayTabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));flex:1;gap:5px}
+#dayTabs button{border-radius:10px;height:42px;color:var(--muted);font-size:14px;font-weight:600;position:relative;padding:0 4px}
+#dayTabs button:hover,.duration label:hover{color:var(--ink);background:rgba(255,255,255,.035)}
+#dayTabs button.active{border-color:rgba(var(--rgb),.5);color:var(--accent);background:rgba(var(--rgb),.13)}
+#dayTabs button.played:after{position:absolute;bottom:4px;content:"";width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.duration{display:flex;gap:3px;border:1px solid var(--line);background:var(--deep);padding:3px;border-radius:11px;font-size:13px;font-weight:650;color:var(--muted)}
+.duration input{width:1px;height:1px;opacity:0;position:absolute}
+.duration label{display:block;padding:8px 13px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.duration input:checked+label{background:#293951;color:var(--ink)}
+.duration input:focus-visible+label{outline:2px solid var(--accent)}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"plan arena" "plan log" "guide guide";gap:18px;grid-template-rows:auto 1fr auto;align-items:start}
+.workout{grid-area:plan;padding:21px 20px 19px}
+#dayProgress{background:rgba(var(--rgb),.10);border-radius:10px;padding:7px 11px;color:var(--accent);font-size:13px;font-weight:650;white-space:nowrap}
+#exList{margin-top:18px;display:grid;gap:11px}
+.ex-card{border:1px solid var(--line);background:#172234;border-radius:13px;padding:14px 15px 13px;min-width:0}
+.ex-card.completed{background:#101b28}
+.ex-card .split{gap:6px}
+.ex-title{font-size:16px;font-weight:650;line-height:1.3}
+.ex-count{display:flex;gap:8px;align-items:center;color:#c5d0e1;font-size:13px;font-weight:600;white-space:nowrap}
+.pips{display:flex;gap:3px}
+.pips i{display:block;width:11px;height:5px;border-radius:3px;background:#34465f}
+.pips i.on{background:var(--accent)}
+.ex-fields{display:grid;grid-template-columns:1fr 1.18fr .88fr 1.42fr;gap:10px;align-items:end;margin-top:12px}
+.ex-fields label{display:block;min-width:0;color:#adbed6;font-size:12px;font-weight:500}
+.ex-fields label>span:first-child{display:block;margin-bottom:5px}
+.ex-fields input,.ex-fields select{display:block;min-width:0;width:100%;background:#0c1524;border:1px solid #34455d;border-radius:9px;color:#f2f6fe;font-size:16px;line-height:1.35;font-weight:600;min-height:41px}
+.ex-fields input{padding:7px 11px}
+.ex-fields input::placeholder{font-weight:400;font-size:14px;color:#94a6bf}
+.ex-fields input[aria-invalid="true"]{border-color:#ff8686}
+.primary{font-size:14px;color:#061322;font-weight:700;background:var(--accent);height:41px;border-radius:9px;white-space:nowrap;padding:0 10px}
+.primary:not(:disabled):hover{filter:brightness(1.09)}
+.preview{min-height:18px;margin-top:10px;font-weight:600;font-size:12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;line-height:1.35}
+.preview .icon{margin-right:4px}
+.preview .hit{color:var(--accent)}
+.preview .gain{color:var(--gold)}
+.preview .error{color:#ffacaa}
+.preview .details{color:var(--muted);font-weight:400;margin-left:auto}
+.ex-card.completed .preview{font-size:13px;gap:8px;color:#74e1b6}
+.arena{grid-area:arena;text-align:center;isolation:isolate;position:relative;overflow:hidden;padding:18px 19px 20px;background:linear-gradient(160deg,rgba(var(--rgb),.095),transparent 70%),#101928}
+.arena::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% 46%,rgba(var(--rgb),.19),transparent 65%),linear-gradient(180deg,#111b2a08,#0b1220c9)}
+.arena::after{content:"";position:absolute;inset:0;z-index:-3;background-image:var(--art,none);background-size:cover;background-position:center;filter:blur(16px);opacity:.18}
+.arena-title{color:#c0cde1}
+.arena-title .icon{color:var(--accent);font-size:17px}
+#enemyType{font-size:12px;color:var(--accent);font-weight:600}
+.ring-wrap{width:222px;max-width:84%;aspect-ratio:1;margin:6px auto 9px;position:relative;display:grid;place-items:center;isolation:isolate}
+.ring-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;transform:rotate(-90deg)}
+.ring-hp{stroke:var(--accent);stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .33s;filter:drop-shadow(0 0 4px rgba(var(--rgb),.6))}
+.ring-bg{stroke:#314158;stroke-width:4}
+.ring-ticks{stroke:var(--accent);stroke-width:1;opacity:.48;stroke-dasharray:1 5.1}
+#enemyImg,.fallback{width:85%;height:85%;object-fit:cover;border-radius:50%;grid-area:1/1;background:#091221}
+#enemyImg{position:absolute;display:block}
+.fallback{display:grid;place-items:center;color:var(--accent)}
+.fallback .icon{width:41%;height:41%}
+#enemyName{font-size:22px;letter-spacing:-.5px}
+#enemyHpText{color:var(--accent);font-size:16px;margin-top:4px;font-weight:700}
+#enemyHpText .icon{font-size:14px;margin-right:5px}
+#artHint{font-size:12px;margin-top:7px;color:#ffd794;overflow-wrap:anywhere}
+.log{grid-area:log;align-self:stretch;padding:17px 18px 12px}
+.log header{margin:0;gap:6px}
+.log header .icon,.guide summary .icon{color:var(--accent)}
+.log header h3{flex:1}
+.textbtn{color:var(--muted);border:0;padding:4px 0;font-size:12px}
+.textbtn:hover{color:var(--accent)}
+#logList{list-style:none;margin:10px 0 0;padding:0;overflow:auto;max-height:260px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#logList li:not(.empty){border-top:1px solid var(--line);padding:10px 0;font-size:13px}
+#logList .empty{padding:20px 8px 16px;color:var(--muted);font-size:14px;text-align:center;line-height:1.65}
+.log-entry{font-size:12px;color:var(--muted);margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 10px}
+.log-entry b{font-weight:600;color:var(--accent)}
+.log-day{font-size:12px;color:var(--muted);font-weight:500}
+.positive{color:var(--gold);font-weight:650}
+.guide{grid-area:guide;font-size:14px}
+summary{display:flex;align-items:center;gap:10px;list-style:none;padding:15px 19px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary .arrow{margin-left:auto}
+details[open] summary .arrow{transform:rotate(180deg)}
+.guide-body{border-top:1px solid var(--line);padding:18px 20px;display:grid;grid-template-columns:1fr 1.1fr;gap:26px;color:#b4c3d8;line-height:1.6}
+.guide-body strong,.guide-body h3{color:var(--ink)}
+.guide-body p{margin-top:9px}
+.guide-body .math{background:var(--deep);padding:11px 13px;border-radius:10px;font-size:13px;overflow-wrap:anywhere}
+#rest{padding:0;overflow:hidden;border:1px solid var(--line);border-radius:12px}
+#rest p{padding:15px;color:#c2cee2}
+#restPic{width:100%;display:block;max-height:315px;object-fit:cover;object-position:50% 71%}
+dialog{background:var(--surface);border:1px solid var(--line);color:var(--ink);max-width:min(420px,93vw);border-radius:18px;padding:22px;width:100%}
+dialog::backdrop{background:#050910cd}
+dialog p{margin:14px 0 18px;color:var(--muted);font-size:14px}
+.dialog-actions{display:grid;gap:10px}
+.light,.danger{font-size:14px;border:1px solid var(--line);border-radius:9px;min-height:42px;background:var(--deep)}
+.danger{color:#ff9b9b;border-color:#753d4a}
+.danger:hover{background:#41242f}
+#toast{position:fixed;z-index:10;left:50%;bottom:22px;transform:translate(-50%,10px);border:1px solid var(--accent);background:#0a1424;color:#f3f7ff;padding:12px 18px;border-radius:12px;max-width:95vw;width:max-content;text-align:center;box-shadow:0 10px 35px #0008;font-size:14px;opacity:0;pointer-events:none;transition:.2s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#saveAlert{padding:10px;margin:0 0 12px;color:var(--gold);font-size:14px}
+@media(min-width:931px){.arena{padding-bottom:22px}.ring-wrap{width:242px}}
+@media(max-width:1000px){
+.wrap{padding:19px 16px}
+main,nav,header{gap:13px}
+nav{padding:10px}
+.wins{padding-left:14px}
+.workout{padding:17px 14px}
+.ex-card{padding:13px 12px}
+.ex-fields{gap:7px;grid-template-columns:.92fr 1fr .86fr 1.34fr}
+.preview .details{font-size:11px}
+.wins span{display:none}
+.arena,.log{padding:14px}
+}
+@media(max-width:830px){
+.wrap{max-width:710px;padding:16px}
+main{grid-template-areas:"arena" "plan" "log" "guide";grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+header{flex-wrap:wrap;margin-bottom:16px}
+.brand{flex:1 1 75%}
+.level{order:3;flex:1 1 53%;min-width:155px}
+.wins{order:4}
+.wins span{display:inline}
+.settings{order:2}
+nav{flex-wrap:wrap;justify-content:space-between;margin-bottom:13px;gap:9px}
+#dayTabs{order:3;flex-basis:100%}
+#dayTabs button{height:37px}
+.arena{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:18px;text-align:left;padding:12px 16px}
+.ring-wrap{width:116px;margin:0;grid-row:1/3;grid-column:1;max-width:none}
+.arena-title{grid-column:2;align-self:end;justify-content:flex-start;margin-bottom:8px}
+.arena-title .eyebrow{display:none}
+.arena-info{grid-column:2;align-self:start}
+#enemyName{font-size:22px}
+.guide-body{grid-template-columns:1fr;gap:16px}
+#logList{max-height:350px}
+}
+@media(max-width:540px){
+.wrap{padding:13px 11px 27px}
+:root{--r:14px}
+header{gap:13px 9px}
+h1{font-size:21px}
+h2{font-size:20px}
+.emblem{width:35px;height:42px}
+.brand{gap:9px}
+#phaseCaption{font-size:12px}
+.wins{font-size:13px;gap:6px;padding-left:10px}
+.wins strong{font-size:15px}
+.wins .icon{font-size:17px}
+.level .row{gap:5px}
+#levelXP{font-size:12px}
+.select.week select{font-size:13px;height:39px;padding-left:32px;padding-right:24px}
+.duration label{font-size:13px;padding:7px 10px}
+.arena{column-gap:13px;padding:9px 10px}
+.ring-wrap{width:93px}
+#enemyName{font-size:19px}
+#enemyHpText{font-size:14px}
+.arena-title{margin-bottom:4px}
+.arena-title .row{display:none}
+.workout{padding:15px 10px 10px}
+.workout>.split{padding:0 3px;gap:6px}
+#dayProgress{font-size:12px;padding:6px 8px}
+#daySubtitle{font-size:12px}
+.ex-title{font-size:15px}
+#exList{margin-top:13px}
+.ex-fields{grid-template-columns:1fr 1fr .85fr;gap:9px}
+.ex-fields .primary{grid-column:1/-1;font-size:15px}
+.ex-card{display:flex;flex-direction:column}
+.ex-card .preview{order:2;margin-top:9px;gap:7px 12px}
+.ex-card .ex-fields{order:3;margin-top:9px}
+.preview .details{margin-left:0}
+.pips{display:none}
+.sub{font-size:12px}
+.ex-fields input,.ex-fields select{min-height:43px}
+.guide-body{padding:14px}
+}
+@media(max-width:480px){header .wins span{display:none}}
+@media(max-width:370px){.wins span,.select.week .front{display:none}.select.week select{padding-left:9px}.brand h1{font-size:19px}.brand{flex-basis:72%}.duration label{padding:7px}.ex-title{font-size:14px}.preview .details{display:none}.ex-fields{gap:6px}#dayProgress{font-size:11px}.ring-wrap{width:82px}#enemyName{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.exercise-label{display:flex;align-items:center;gap:8px;min-width:0}
+.exercise-label h3,.exercise-label strong{min-width:0;overflow-wrap:anywhere;white-space:normal}
+.ex-count,.log-day{flex-shrink:0}
+.log-day{white-space:nowrap}
+.pencil{width:33px;height:33px;flex:none;padding:0;border-radius:9px;background:rgba(var(--rgb),.085);color:var(--accent);border:1px solid rgba(var(--rgb),.16)}
+.pencil:hover,.pencil:focus-visible{background:rgba(var(--rgb),.2);border-color:rgba(var(--rgb),.68)}
+.pencil .icon{width:16px;height:16px}
+.log .pencil{width:29px;height:29px;background:transparent;border-color:transparent;color:var(--muted)}
+.log .pencil:hover,.log .pencil:focus-visible{color:var(--accent);background:rgba(var(--rgb),.09)}
+.log .pencil .icon{width:15px;height:15px}
+#editor{width:452px;max-width:calc(100vw - 24px);max-height:90vh;max-height:90dvh;padding:22px;overflow:auto;box-shadow:0 20px 55px #040916ad}
+#editor::backdrop{background:#030812c7;backdrop-filter:blur(4px)}
+#editor h2{font-size:21px}
+.edit-badge{display:flex;align-items:center;gap:7px;color:var(--accent);margin-bottom:9px;font-size:13px;line-height:1.5;font-weight:650}
+.edit-group{display:block;margin:17px 0 0}
+.edit-group>span:first-child{display:block;margin:0 0 6px;font-weight:550;font-size:13px;color:#c1cee3}
+#editName{display:block;width:100%;border-radius:10px;border:1px solid #3a4c67;padding:11px 12px;font-size:16px;line-height:1.35;min-width:0;background:var(--deep)}
+#editName[aria-invalid="true"],#editForm input[aria-invalid="true"]{border-color:#ff8c8c}
+#editScope{height:44px;font-size:15px}
+#editValues{grid-template-columns:1fr 1fr .84fr;gap:10px;margin-top:17px}
+#editValues select{padding-right:7px;appearance:auto;-webkit-appearance:menulist}
+#editHint,#editError{font-size:13px;line-height:1.5;margin:11px 0 0}
+#editError{color:#ffaba6;font-weight:600}
+#defaultName{color:var(--accent);padding:8px 0 2px;font-size:13px}
+#defaultName:hover{text-decoration:underline}
+.edit-buttons{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:11px;margin-top:21px}
+.edit-buttons button{min-height:44px}
+@media(max-width:540px){
+  .pencil{width:36px;height:36px}.log .pencil{height:34px;width:34px}
+  .exercise-label{gap:5px}#editor{padding:18px}
+  #editScope{font-size:16px}#editValues{gap:7px}
+}
+</style>
+</head>
+<body data-phase="1">
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
+<defs>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2M8 17h2"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.2 6.4 7 .9-5.1 5 1.3 7-6.4-3.4-6.4 3.4 1.3-7-5.1-5 7-.9Z"/></symbol>
+<symbol id="i-win" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 1 1-10 0zM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 2v6m-5 1h10"/></symbol>
+<symbol id="i-data" viewBox="0 0 24 24"><path d="M3 6h11m4 0h3M3 18h4m4 0h10M3 12h5m4 0h9"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></symbol>
+<symbol id="i-sword" viewBox="0 0 24 24"><path d="m3 21 6-6m-5-2 7 7M7 15 18 3l4-1-1 4-12 11M2 19l3 3"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21 4 13C-2 6 6 0 12 6c6-6 14 0 8 7z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="i-log" viewBox="0 0 24 24"><path d="M20 21V3H7a3 3 0 0 0-3 3v13a2 2 0 0 0 2 2h14ZM4 19q0-2 3-2h13M9 8h6m-6 4h4"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.2"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5 3 11l6 6m-6-6h11a7 7 0 0 1 7 7"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="m15.2 5.4 3.4 3.4M3 21l4.6-1.2L20 7.4a2.4 2.4 0 0 0-3.4-3.4L4.2 16.4 3 21Z"/><path d="m4.2 16.4 3.4 3.4"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 3 5v6q0 7 9 11 9-4 9-11V5zM12 7v7m0 3v.1"/></symbol>
+</defs>
+</svg>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <svg class="emblem" viewBox="0 0 52 56" fill="none" aria-hidden="true">
+      <path d="M26 2 48 10v16L41 41 26 53 11 41 4 26V10Z" fill="currentColor" opacity=".09"/>
+      <path d="M26 2 48 10v16L41 41 26 53 11 41 4 26V10Z" stroke="currentColor" opacity=".8" stroke-width="2"/>
+      <path d="m12 13 6 2 17 18-3 3-18-18zM40 13l-2 5-18 18-3-3 17-18z" fill="currentColor"/>
+      <path d="m29 38 9-9M14 29l9 9m10-4 5 5m-19-5-5 5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      <path d="m26 9 2.7 4L26 17l-2.7-4Z" fill="currentColor"/>
+    </svg>
+    <div><h1>GYM <span>RPG Tracker</span></h1><p id="phaseCaption"></p></div>
+  </div>
+  <div class="level">
+    <div class="split"><span class="row"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><b id="levelName" aria-live="polite">Уровень 1</b></span><span id="levelXP">0 / 100 XP</span></div>
+    <div class="bar" id="xpTrack" role="progressbar" aria-label="Прогресс текущего уровня" aria-valuemin="0" aria-valuemax="100"><div id="xpBar"></div></div>
+    <div class="split level-foot"><span>Всего <b id="xpTotal">0</b> XP</span><span id="xpLeft">Осталось 100 XP</span></div>
+  </div>
+  <div class="wins row" title="Побеждено противников за все циклы"><svg class="icon" aria-hidden="true"><use href="#i-win"/></svg><span>Победы</span><strong id="streakCount"></strong></div>
+  <button id="settings" class="settings" title="Сохранение, перенос и сброс" aria-label="Управление прогрессом" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-data"/></svg></button>
+</header>
+<p role="status" id="saveAlert" class="box" hidden></p>
+<nav class="box" aria-label="Выбор тренировки">
+  <div class="select week">
+    <svg class="icon front" aria-hidden="true"><use href="#i-calendar"/></svg>
+    <select aria-label="Неделя мезоцикла" id="weekSelect"></select>
+    <svg class="icon arrow" aria-hidden="true"><use href="#i-chevron"/></svg>
+  </div>
+  <div id="dayTabs" role="group" aria-label="День недели"></div>
+  <div id="modeSelect" role="group" aria-label="Длительность тренировки" class="duration">
+    <input type="radio" name="mode" id="short" value="30"><label for="short">30 мин</label>
+    <input type="radio" name="mode" id="long" value="45"><label for="long">45 мин</label>
+  </div>
+</nav>
+<main>
+  <section class="workout box" aria-labelledby="dayTitle">
+    <div class="split">
+      <div><h2 id="dayTitle"></h2><p id="daySubtitle" class="sub"></p></div>
+      <span id="dayProgress"></span>
+    </div>
+    <div id="exList"></div>
+    <div id="rest" hidden>
+      <img id="restPic" hidden alt="Костёр у палатки в горной долине">
+      <p>Сегодня без боя. Отдыхай у костра. Набранный опыт и победы сохранятся.</p>
+    </div>
+  </section>
+  <section class="arena box" id="arena" aria-label="Арена">
+    <div class="arena-title split"><span class="row"><svg class="icon" aria-hidden="true"><use href="#i-sword"/></svg><span class="eyebrow">Арена</span></span><span id="enemyType"></span></div>
+    <div class="ring-wrap">
+      <div class="fallback" hidden id="missing"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></div>
+      <img id="enemyImg" alt="" width="192" height="192">
+      <svg class="ring-svg" viewBox="0 0 200 200" aria-hidden="true">
+        <circle class="ring-ticks" cx="100" cy="100" r="97"/>
+        <circle class="ring-bg" cx="100" cy="100" r="91"/>
+        <circle class="ring-hp" id="hpRing" cx="100" cy="100" r="91" pathLength="100" stroke-dasharray="100 100"/>
+      </svg>
+    </div>
+    <div class="arena-info"><h2 id="enemyName"></h2><div id="enemyHpText" aria-live="polite"></div>
+      <p class="sub" id="fightNote"></p><p id="artHint" hidden></p></div>
+  </section>
+  <section class="log box" aria-labelledby="logTitle">
+    <header><svg class="icon" aria-hidden="true"><use href="#i-log"/></svg><h3 id="logTitle">Журнал боя</h3><button id="undo" class="textbtn" title="Отменить последнюю запись открытого боя"><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg>Отменить</button></header>
+    <div class="split sub"><span id="dayStats"></span><button id="logScope" class="textbtn"></button></div>
+    <ul id="logList"></ul>
+  </section>
+  <details class="box guide">
+    <summary><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>Как считаются урон и опыт<svg class="icon arrow" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+    <div class="guide-body">
+      <div>
+        <h3>Упражнения и подходы</h3>
+        <p>Нажми на карандаш у названия упражнения. Выбери одну тренировку, тот же день каждой недели или весь план. Каждый раз меняется название на выбранной позиции. Уже выполненные подходы остаются на месте.</p>
+        <p>Карандаш в журнале меняет только один подход. Если поправить повторения, вес или RIR, трекер пересчитает результаты боя. Старые записи без отдельных значений доступны только для чтения.</p>
+        <p>Укажи фактическое число повторений. Для упражнения со своим весом оставь поле «Вес, кг» пустым. Для отягощения укажи внешний вес, например <strong>12,5</strong>. Если работаешь с парой гантелей одновременно, вводи их суммарный вес.</p>
+        <p><strong>RIR</strong> — сколько чистых повторений оставалось в запасе. 0 означает, что ещё один повтор не получился бы, 1 — оставался один, 4+ — четыре или больше.</p>
+        <p>С 1-й по 3-ю неделю бонус даёт RIR 2–3, на 4-й и 5-й — RIR 1–2. На разгрузке RIR сохраняется в журнале без бонуса. За повторения сверх верхней границы дополнительных очков нет.</p>
+        <p>HP врага равны числу подходов в плане × базовый урон. Начальный запас HP фиксируется с первой записью. Пятница и суббота делят одного босса. Победа над обычным противником приносит <strong>25 XP</strong>, над боссом — <strong>60 XP</strong>. Бонус начисляется один раз. После победы оставшиеся плановые подходы дают опыт.</p>
+        <p>«Отменить» убирает последнюю запись текущего боя вместе с её наградой. В рейде это может быть подход другого дня. Историю и прогресс можно выгрузить через настройки вверху.</p>
+      </div>
+      <div>
+        <h3>Уровни и опыт</h3>
+        <p>Старт — <strong>уровень 1</strong>. Чтобы перейти на следующий уровень, нужно сначала 100 XP, затем 110, 120, 130 и так далее. Каждый следующий переход стоит на 10 XP больше.</p>
+        <p>Шкала показывает опыт внутри уровня. Остаток переходит дальше. Например, 235 XP в сумме — это <strong>уровень 3</strong> и 25 из 120 XP. Верхней границы уровня нет.</p>
+        <p>Когда завершишь шесть недель, открой настройки и выбери «Начать новый цикл». Уровень и общий опыт сохранятся.</p>
+        <h3 style="margin-top:18px">Игровой расчёт</h3>
+        <p>База за подход по циклам (урон / XP) — объём <strong>12 / 18</strong>, интенсивность <strong>13 / 21</strong>, разгрузка <strong>10 / 12</strong>.</p>
+        <p><b>Доля</b> — повторы, делённые на нижнюю границу плана, максимум 1. <b>Заполнение</b> — доля пути от нижней границы до верхней, от 0 до 1. Для диапазона 10–15 при 12 повторах это 0,4.</p>
+        <p><b>Весовой бонус</b> = кг / (кг + 20). Без веса он равен 0. При 20 кг он равен 0,5. <b>Бонус RIR</b> равен 1 при попадании в целевой диапазон на неделях 1–5 и 0 в остальных случаях.</p>
+        <p class="math"><strong>Урон</strong> = доля × (база урона + 3 × заполнение + 4 × весовой бонус + бонус RIR)<br><br><strong>XP</strong> = √доли × (база XP + 5 × заполнение + 6 × весовой бонус + 2 × бонус RIR)</p>
+        <p>На первой неделе за 12 повторений с 20 кг и RIR 2 ты получишь <strong>16 урона и 25 XP</strong> до учёта остатка HP и бонуса за победу.</p>
+        <p>Округление до ближайшего целого, минимум 1. Фактический урон ограничен остатком HP. Коэффициенты выбраны для баланса игры. Они не измеряют физическую нагрузку.</p>
+      </div>
+    </div>
+  </details>
+</main>
+</div>
+<dialog id="editor" aria-labelledby="editTitle" aria-describedby="editHint">
+  <form id="editForm" autocomplete="off" novalidate>
+    <div class="edit-badge"><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg><span id="editContext"></span></div>
+    <h2 id="editTitle">Название упражнения</h2>
+    <label class="edit-group" for="editName">
+      <span>Название</span>
+      <input type="text" id="editName" maxlength="80" required autocomplete="off" placeholder="Например, жим штанги лёжа" autofocus>
+    </label>
+    <button type="button" id="defaultName" class="textbtn"><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg>Вернуть исходное название</button>
+    <label class="edit-group" id="scopeGroup">
+      <span>Где изменить</span>
+      <span class="select">
+        <select id="editScope">
+          <option value="once">Только в этой тренировке</option>
+          <option value="weekday">В этот день каждую неделю</option>
+          <option value="all">Во всём плане</option>
+        </select>
+        <svg class="icon arrow" aria-hidden="true"><use href="#i-chevron"/></svg>
+      </span>
+    </label>
+    <div id="editValues" class="ex-fields" hidden>
+      <label><span>Повторы</span><input id="editReps" type="text" inputmode="numeric" maxlength="12"></label>
+      <label><span>Вес, кг</span><input id="editKg" type="text" inputmode="decimal" placeholder="Без веса" maxlength="16"></label>
+      <label><span>RIR</span><select id="editRir" aria-label="Повторы в запасе"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4+</option></select></label>
+    </div>
+    <p id="editHint"></p>
+    <p id="editError" role="alert" hidden></p>
+    <div class="edit-buttons">
+      <button class="light" id="cancelEdit" type="button">Отмена</button>
+      <button class="primary" id="saveEdit" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Сохранить</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="manage" aria-labelledby="dialogTitle">
+  <div class="split"><h2 id="dialogTitle">Прогресс</h2><button id="closeSettings" class="textbtn" style="font-size:15px">Закрыть</button></div>
+  <p>Названия упражнений и журнал хранятся в этом браузере. Перед переносом файла или сменой устройства скачай резервную копию.</p>
+  <div class="dialog-actions">
+    <button class="primary" id="exportBtn">Скачать прогресс в JSON</button>
+    <button class="light" id="importBtn">Загрузить прогресс из JSON</button>
+    <input type="file" id="jsonFile" accept=".json,application/json" hidden>
+    <button class="light" id="newCycle" aria-describedby="cycleHelp">Начать новый цикл</button>
+    <p id="cycleHelp">Новые шесть недель с теми же упражнениями. Уровень, опыт и победы сохранятся. Завершённые тренировки будут доступны в разделе «Все записи» только для чтения.</p>
+    <button class="danger" id="resetBtn">Сбросить весь прогресс</button>
+  </div>
+</dialog>
+<div role="status" aria-live="polite" id="toast"></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const ic = key => '<svg class="icon" aria-hidden="true"><use href="#i-'+key+'"/></svg>';
+const STORAGE_KEY='gym_rpg_tracker_v4';
+const V3_KEY='gym_rpg_tracker_v3';
+const PREVIOUS_KEY='shaply_rpg_tracker_single_v2';
+const LEGACY_KEY='shaply_rpg_tracker_single_v1';
+const PHASES=[
+  {id:1,folder:'blue', label:'Объём', power:12, xp:18, preferred:[2,3], rir:2},
+  {id:2,folder:'red', label:'Интенсивность', power:13, xp:21, preferred:[1,2], rir:1},
+  {id:3,folder:'green', label:'Разгрузка', power:10, xp:12, preferred:[], rir:4}
+];
+function getPhase(week){
+  const phase=PHASES[week<=3?0:week<=5?1:2];
+  const [sets,min,max]=[[3,10,15],[4,10,15],[4,12,15],[3,5,8],[3,5,8],[2,8,12]][week-1];
+  return {...phase,sets,min,max};
+}
+const DAYS=[
+  ['mon','Пн','Понедельник','hound','Железный Пёс'],
+  ['tue','Вт','Вторник','golem','Каменный Голем'],
+  ['wed','Ср','Среда','stalker','Теневой Ловец'],
+  ['thu','Чт','Четверг','guardian','Страж Глубин'],
+  ['fri','Пт','Пятница','boss','Колосс Предела'],
+  ['sat','Сб','Суббота','boss','Колосс Предела'],
+  ['sun','Вс','Воскресенье','camp','Лагерь']
+].map(([id,short,name,file,enemy])=>({id,short,name,file,enemy,boss:file==='boss',rest:file==='camp'}));
+const dayOf=id=>DAYS.find(d=>d.id===id);
+// Стоимость перехода с уровня N равна 100 + 10 × (N − 1).
+// Сумма за k пройденных уровней равна 5 × k × (k + 19).
+// XP предыдущих циклов храним как десятичную строку для точного экспорта в JSON.
+function levelProgress(value){
+  const xp=BigInt(value);
+  const start=k=>5n*k*(k+19n);
+  let low=0n,high=1n;
+  while(start(high)<=xp)high*=2n;
+  while(high-low>1n){
+    const mid=(high+low)/2n;
+    if(start(mid)<=xp)low=mid;
+    else high=mid;
+  }
+  const current=xp-start(low),required=100n+10n*low;
+  return {level:low+1n,current,required,remaining:required-current,
+    percent:Number(current*10000n/required)/100};
+}
+function renderLevel(total){
+  const p=levelProgress(total);
+  $('levelName').textContent='Уровень '+num(p.level);
+  $('levelXP').textContent=num(p.current)+' / '+num(p.required)+' XP';
+  $('xpTotal').textContent=num(total);
+  $('xpLeft').textContent='Осталось '+num(p.remaining)+' XP';
+  $('xpBar').style.width=p.percent+'%';
+  $('xpTrack').setAttribute('aria-valuenow',String(p.percent));
+  $('xpTrack').setAttribute('aria-valuetext','Уровень '+num(p.level)+', '+num(p.current)+' из '+num(p.required)+' XP');
+  $('levelXP').title='До уровня '+num(p.level+1n)+' осталось '+num(p.remaining)+' XP';
+}
+const MOVES=[
+  {id:'pull',name:'Подтягивания / тяга резины'},
+  {id:'press',name:'Жим гантелей / эспандер'},
+  {id:'core',name:'Гиря / ролик для пресса'},
+  {id:'finisher',name:'Кистевой эспандер + велозаминка'}
+];
+function getExercises(week,day,mode){
+  const d=dayOf(day), ph=getPhase(week);
+  if(d.rest)return [];
+  return MOVES.slice(0,mode==='45'||d.boss?4:3).map(ex=>({...ex,sets:ex.id==='finisher'?2:ph.sets}));
+}
+const setKey=(w,d,id)=>'w'+w+'_'+d+'_'+id;
+const enemyKey=(w,d)=>dayOf(d).boss?'boss:w'+w:'mob:w'+w+'_'+d;
+const imagePath=(w,d)=>dayOf(d).rest?'./images/camp.png':'./images/'+getPhase(w).folder+'/'+dayOf(d).file+'.png';
+const totalSets=(w,d,m)=>getExercises(w,d,m).reduce((n,x)=>n+x.sets,0);
+const planHP=(w,d,m)=>totalSets(w,d,m)*getPhase(w).power*(dayOf(d).boss?2:1);
+const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+const num=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2});
+const rirName=n=>n===4?'4+':String(n);
+function validate(repetitions,weight,reserve){
+  const a=String(repetitions).trim(),b=String(weight).trim().replace(',','.'),c=String(reserve);
+  if(!/^\d{1,3}$/.test(a)||Number(a)<1)return {error:'Укажи от 1 до 999 целых повторений.',field:'reps'};
+  if(b!==''&&(!/^(?:\d{1,4}(?:\.\d{1,2})?|\.\d{1,2})$/.test(b)||Number(b)>1000))
+    return {error:'Вес от 0 до 1000 кг, до двух знаков после запятой.',field:'kg'};
+  if(!/^[0-4]$/.test(c))return {error:'Укажи RIR от 0 до 4.',field:'rir'};
+  return {reps:Number(a),kg:Number(b),rir:Number(c)};
+}
+// Игровые шкалы. Сравниваем повторы с диапазоном именно этой недели.
+function calcDamage(week,reps,kg,rir){
+  const p=getPhase(week);
+  const share=Math.min(1,reps/p.min);
+  const progress=clamp((reps-p.min)/(p.max-p.min),0,1);
+  const weight=kg/(kg+20);
+  const reserve=Number(p.preferred.includes(rir));
+  return {
+    dmg:Math.max(1,Math.round(share*(p.power+3*progress+4*weight+reserve))),
+    xp:Math.max(1,Math.round(Math.sqrt(share)*(p.xp+5*progress+6*weight+2*reserve)))
+  };
+}
+const baseName=id=>MOVES.find(ex=>ex.id===id).name;
+const nameKey=/^w[1-6]_(mon|tue|wed|thu|fri|sat)_(pull|press|core|finisher)$/;
+function cleanName(value){
+  if(typeof value!=='string')return '';
+  const label=value.replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/gu,' ').trim();
+  return label.length<=80?label:'';
+}
+// Карточка хранит название отдельно от неизменного идентификатора в плане.
+function planName(s,week,day,id){
+  return s.names[setKey(week,day,id)]||baseName(id);
+}
+function renamePlan(s,week,day,id,scope,label){
+  const next=cleanName(label);
+  if(!next||!['once','weekday','all'].includes(scope)||!MOVES.some(ex=>ex.id===id))return false;
+  for(let w=1;w<=6;w++){
+    if(scope==='once'&&week!==w)continue;
+    for(const d of DAYS){
+      if(d.rest||(scope!=='all'&&d.id!==day))continue;
+      const k=setKey(w,d.id,id);
+      if(next===baseName(id))delete s.names[k];
+      else s.names[k]=next;
+    }
+  }
+  return true;
+}
+const validWeek=w=>Number.isInteger(w)&&w>=1&&w<=6;
+const validMode=m=>m==='30'||m==='45';
+const natural=v=>Number.isSafeInteger(v)&&v>=0;
+function blank(){
+  return {version:4,bankXP:"0",bankWins:"0",archive:[],names:{},week:1,day:'mon',mode:'30',drafts:{},history:[],legacy:{xp:0,streak:0,doneSets:{},damage:{},logs:[]}};
+}
+function cleanLegacy(raw={}){
+  const z=blank().legacy;
+  for(const key of ['xp','streak'])if(natural(raw[key]))z[key]=raw[key];
+  for(let w=1;w<=6;w++)for(const day of DAYS.filter(x=>!x.rest)){
+    const ek=enemyKey(w,day.id);
+    if(natural(raw.damage?.[ek]))z.damage[ek]=raw.damage[ek];
+    for(const ex of MOVES){
+      const k=setKey(w,day.id,ex.id);
+      if(natural(raw.doneSets?.[k]))z.doneSets[k]=raw.doneSets[k];
+    }
+  }
+  if(Array.isArray(raw.logs))z.logs=raw.logs.filter(line=>typeof line==='string'&&!line.startsWith('Арена готова.')).slice(0,35).map(line=>line.slice(0,320).replace(/<\/?strong>/gi,''));
+  return z;
+}
+function restore(raw,old=false){
+  if(!raw||!validWeek(raw.week)||!dayOf(raw.day)||!validMode(raw.mode))throw Error('Некорректный формат');
+  const s=blank();
+  s.week=raw.week;s.day=raw.day;s.mode=raw.mode;
+  if(old){
+    if(!raw.doneSets||!raw.damage||!natural(raw.xp))throw Error('Нет данных');
+    s.legacy=cleanLegacy(raw);
+    return s;
+  }
+  if(![2,3,4].includes(raw.version)||!Array.isArray(raw.history)||!raw.legacy||raw.history.length>2000)throw Error('Ожидался файл GYM RPG Tracker');
+  s.legacy=cleanLegacy(raw.legacy);
+  if(raw.version===4){
+    const decimal=n=>typeof n==='string'&&/^(0|[1-9][0-9]*)$/.test(n);
+    if(!decimal(raw.bankXP)||!decimal(raw.bankWins)||!Array.isArray(raw.archive))throw Error('Ошибка общего опыта');
+    s.bankXP=raw.bankXP;
+    s.bankWins=raw.bankWins;
+    s.archive=raw.archive.map(c=>{
+      if(!c||!decimal(c.xp)||!natural(c.wins)||!Array.isArray(c.lines)||!c.lines.every(t=>typeof t==='string'))throw Error('Ошибка архива');
+      return {xp:c.xp,wins:c.wins,lines:c.lines};
+    });
+  }
+  for(const [key,value] of Object.entries(raw.names||{})){
+    const label=cleanName(value);
+    if(nameKey.test(key)&&label)s.names[key]=label;
+  }
+  const counters={...s.legacy.doneSets};
+  for(const row of raw.history){
+    const {week,day,mode,id,reps,kg,rir}=row;
+    if(!validWeek(week)||!dayOf(day)||!validMode(mode)||!Number.isInteger(reps)||!Number.isInteger(rir)||typeof kg!=='number'||validate(reps,kg,rir).error)throw Error('Ошибка подхода');
+    const ex=getExercises(week,day,mode).find(x=>x.id===id),k=setKey(week,day,id);
+    if(!ex||(counters[k]||0)>=ex.sets)throw Error('Ошибка плана');
+    counters[k]=(counters[k]||0)+1;
+    s.history.push({week,day,mode,id,reps,kg,rir,name:cleanName(row.name)||ex.name});
+  }
+  for(const [k,v] of Object.entries(raw.drafts||{})){
+    if(/^w[1-6]_(mon|tue|wed|thu|fri|sat)_(pull|press|core|finisher)$/.test(k)&&v&&/^[0-4]$/.test(String(v.rir))){
+      s.drafts[k]={reps:String(v.reps??'').slice(0,12),kg:String(v.kg??'').slice(0,16),rir:Number(v.rir)};
+    }
+  }
+  return s;
+}
+let blocked=false;
+function notifyStorage(message){
+  $('saveAlert').textContent=message;$('saveAlert').hidden=false;
+}
+function loadState(){
+  try{
+    const current=localStorage.getItem(STORAGE_KEY);
+    if(current!==null)return restore(JSON.parse(current));
+    const v3=localStorage.getItem(V3_KEY);
+    if(v3!==null)return restore(JSON.parse(v3));
+    const v2=localStorage.getItem(PREVIOUS_KEY);
+    if(v2!==null)return restore(JSON.parse(v2));
+    const old=localStorage.getItem(LEGACY_KEY);
+    if(old!==null)return restore(JSON.parse(old),true);
+  }catch(e){
+    blocked=true;
+    notifyStorage('Не удалось прочитать сохранение. Старые данные не перезаписаны. Скачай новые записи через настройки перед закрытием.');
+  }
+  return blank();
+}
+let state=loadState(), allLogs=false;
+function saveState(){
+  if(blocked)return;
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));$('saveAlert').hidden=true;}
+  catch(e){notifyStorage('Автосохранение недоступно. Перед закрытием скачай прогресс через настройки.');}
+}
+function toast(text){
+  const el=$('toast');el.textContent=text;el.classList.add('show');
+  clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2600);
+}
+function freshEnemy(s,w,d,mode){
+  const key=enemyKey(w,d),maxHp=planHP(w,d,mode),oldDmg=s.legacy.damage[key]||0;
+  const oldMax=planHP(w,d,'45');
+  // Перенос заработанного урона без повторного начисления старого бонуса.
+  const hp=oldDmg>=oldMax?0:Math.max(0,maxHp-oldDmg);
+  return {key,mode,maxHp,hp,boss:dayOf(d).boss};
+}
+function reward(week,enemy,values){
+  const {dmg,xp}=calcDamage(week,values.reps,values.kg,values.rir);
+  const hit=Math.min(enemy.hp,dmg);
+  const bonus=hit>0&&hit===enemy.hp?(enemy.boss?60:25):0;
+  return {hit,bonus,xp:xp+bonus};
+}
+// Пересчёт из исходных значений позволяет отменить запись без двойного бонуса.
+function tally(s){
+  const total={xp:BigInt(s.bankXP)+BigInt(s.legacy.xp),wins:s.legacy.streak,done:{...s.legacy.doneSets},pools:{},rows:[]};
+  s.history.forEach((entry,index)=>{
+    const {week,day,id,mode}=entry,ek=enemyKey(week,day),key=setKey(week,day,id);
+    const enemy=total.pools[ek]||(total.pools[ek]=freshEnemy(s,week,day,mode));
+    const result=reward(week,enemy,entry);
+    enemy.hp-=result.hit;
+    total.xp+=BigInt(result.xp);
+    if(result.bonus)total.wins++;
+    total.done[key]=(total.done[key]||0)+1;
+    total.rows.push({...entry,...result,index,ek});
+  });
+  return total;
+}
+let stats=tally(state);
+const battle=()=>stats.pools[enemyKey(state.week,state.day)]||freshEnemy(state,state.week,state.day,state.mode);
+const encounterRows=()=>dayOf(state.day).rest?[]:stats.rows.filter(row=>row.ek===enemyKey(state.week,state.day));
+const exerciseKey=ex=>setKey(state.week,state.day,ex.id);
+function completeSet(ex,v){
+  const {week,day,mode}=state;
+  const k=exerciseKey(ex);
+  if(dayOf(day).rest||v.error||(stats.done[k]||0)>=ex.sets)return;
+  const previousLevel=levelProgress(stats.xp).level;
+  state.history.push({week,day,mode,id:ex.id,name:ex.name,reps:v.reps,kg:v.kg,rir:v.rir});
+  state.drafts[k]={reps:String(v.reps),kg:v.kg?String(v.kg).replace('.',','):'',rir:v.rir};
+  saveState();render();
+  const last=stats.rows[stats.rows.length-1];
+  const newLevel=levelProgress(stats.xp).level;
+  const levelUp=newLevel>previousLevel?'Уровень '+num(newLevel)+'! · ':'';
+  toast(levelUp+(last.bonus?'Победа! ':'')+(last.hit?'−'+last.hit+' HP · ':'')+'+'+last.xp+' XP'+(last.bonus?' (включая '+last.bonus+' за победу)':''));
+}
+function undo(){
+  const line=encounterRows().pop();
+  if(!line)return;
+  state.history.splice(line.index,1);
+  state.drafts[setKey(line.week,line.day,line.id)]={reps:String(line.reps),kg:line.kg?String(line.kg).replace('.',','):'',rir:line.rir};
+  saveState();render();
+  toast(dayOf(line.day).short+' · Подход отменён · −'+line.xp+' XP');
+}
+let editing=null;
+function editButton(title,start){
+  const btn=document.createElement('button');
+  btn.type='button';btn.className='pencil';btn.title=title;
+  btn.setAttribute('aria-label',title);
+  btn.setAttribute('aria-haspopup','dialog');
+  btn.innerHTML=ic('pencil');btn.onclick=start;
+  return btn;
+}
+function scopeHelp(){
+  if(!editing||editing.kind!=='plan')return;
+  const slot=MOVES.findIndex(x=>x.id===editing.id)+1;
+  const place={
+    once:'Изменится только эта карточка.',
+    weekday:'Название упражнения №'+slot+' изменится в этот день на всех шести неделях.',
+    all:'Название упражнения №'+slot+' изменится во всех тренировках, где есть эта карточка.'
+  }[$('editScope').value];
+  $('editHint').textContent=place+' Записанные подходы сохранят свои названия.';
+}
+function clearEditError(){
+  $('editError').hidden=true;
+  for(const id of ['editName','editReps','editKg','editRir'])$(id).setAttribute('aria-invalid','false');
+}
+function showEditError(id,message){
+  $(id).setAttribute('aria-invalid','true');
+  $('editError').textContent=message;$('editError').hidden=false;$(id).focus();
+}
+function openEditor(kind,item){
+  const isPlan=kind==='plan';
+  const {week,day}=isPlan?state:item;
+  editing={kind,id:item.id,index:item.index,week,day};
+  clearEditError();
+  $('editContext').textContent=dayOf(day).name+' · Неделя '+week;
+  $('editTitle').textContent=isPlan?'Название упражнения':'Редактировать подход';
+  $('editName').value=item.name||baseName(item.id);
+  $('editValues').hidden=isPlan;
+  $('scopeGroup').hidden=!isPlan;
+  $('defaultName').hidden=!isPlan;
+  $('editScope').value='once';
+  if(isPlan)scopeHelp();
+  else{
+    $('editReps').value=String(item.reps);
+    $('editKg').value=item.kg?String(item.kg).replace('.',','):'';
+    $('editRir').value=String(item.rir);
+    $('editHint').textContent='Изменится только эта запись. Урон, опыт и победы пересчитаются автоматически.';
+  }
+  $('editor').showModal();$('editName').focus();$('editName').select();
+}
+function closeEditor(){
+  $('editor').close();editing=null;
+}
+$('defaultName').onclick=()=>{
+  $('editName').value=baseName(editing.id);clearEditError();$('editName').focus();$('editName').select();
+};
+$('editScope').onchange=scopeHelp;
+$('editForm').oninput=clearEditError;
+$('cancelEdit').onclick=closeEditor;
+$('editor').oncancel=()=>{editing=null;};
+$('editForm').onsubmit=event=>{
+  event.preventDefault();
+  if(!editing)return;
+  clearEditError();
+  const label=cleanName($('editName').value);
+  if(!label)return showEditError('editName','Введи название от 1 до 80 символов.');
+  const {kind,id,index,week,day}=editing;
+  const scroll=$('logList').scrollTop;
+  if(kind==='plan'){
+    if(!renamePlan(state,week,day,id,$('editScope').value,label))return;
+  }else{
+    const v=validate($('editReps').value,$('editKg').value,$('editRir').value);
+    if(v.error)return showEditError({reps:'editReps',kg:'editKg',rir:'editRir'}[v.field],v.error);
+    const old=state.history[index];
+    if(!old||old.week!==week||old.day!==day||old.id!==id)return;
+    state.history[index]={...old,...v,name:label};
+  }
+  closeEditor();saveState();render();
+  $('logList').scrollTop=scroll;
+  const selector=kind==='plan'?'#exList [data-id="'+id+'"] .pencil':'#logList [data-index="'+index+'"] .pencil';
+  document.querySelector(selector)?.focus({preventScroll:true});
+  toast(kind==='plan'?'Название обновлено':'Подход исправлен');
+};
+function exerciseCard(ex,ph,enemy){
+  const k=exerciseKey(ex),count=stats.done[k]||0,done=count>=ex.sets;
+  const card=document.createElement('form');
+  card.autocomplete='off';card.noValidate=true;card.dataset.id=ex.id;
+  card.className='ex-card'+(done?' completed':'');
+  card.setAttribute('aria-label',ex.name);
+  const pips=Array.from({length:ex.sets},(_,i)=>'<i class="'+(i<count?'on':'')+'"></i>').join('');
+  card.innerHTML='<div class="split"><div class="exercise-label"><h3 class="ex-title"></h3></div><span class="ex-count"><span class="pips" aria-hidden="true">'+pips+'</span>'+count+' / '+ex.sets+'</span></div>';
+  const title=card.querySelector('h3');
+  title.textContent=ex.name;
+  card.querySelector('.exercise-label').append(editButton('Изменить название упражнения «'+ex.name+'»',()=>openEditor('plan',ex)));
+  const prev=document.createElement('div');prev.className='preview';
+  prev.setAttribute('aria-live','polite');
+  if(done){
+    const last=stats.rows.slice().reverse().find(row=>setKey(row.week,row.day,row.id)===k);
+    prev.innerHTML=ic('check')+'План выполнен'+(last?'<span class="details">Последний подход · '+entryText(last)+'</span>':'');
+    card.append(prev);
+    return card;
+  }
+  const fields=document.createElement('div');
+  fields.className='ex-fields';
+  fields.innerHTML=`
+    <label><span>Повторы</span><input name="reps" type="text" inputmode="numeric" placeholder="${ph.min}–${ph.max}" required aria-label="Повторения" maxlength="12"></label>
+    <label><span>Вес, кг</span><input name="kg" type="text" inputmode="decimal" placeholder="Без веса" aria-label="Вес в килограммах, необязательно" maxlength="16"></label>
+    <label><span>RIR</span><span class="select"><select name="rir" aria-label="Повторы в запасе">${[0,1,2,3,4].map(r=>'<option value="'+r+'">'+rirName(r)+'</option>').join('')}</select>${ic('chevron').replace('class="icon"','class="icon arrow"')}</span></label>
+    <button type="submit" class="primary">${ic('plus')}Подход</button>`;
+  card.append(fields,prev);
+  const [reps,kg,rir,button]=[...fields.querySelectorAll('input,select,button')];
+  const draft=state.drafts[k]||{reps:ph.min,kg:'',rir:ph.rir};
+  reps.value=draft.reps;kg.value=draft.kg;rir.value=String(draft.rir);
+  [reps,kg].forEach(input=>input.addEventListener('focus',()=>input.select()));
+  function refresh(persist){
+    if(persist){
+      state.drafts[k]={reps:reps.value,kg:kg.value,rir:Number(rir.value)};
+      saveState();
+    }
+    const v=validate(reps.value,kg.value,rir.value);
+    for(const f of [reps,kg,rir])f.setAttribute('aria-invalid',String(v.field===f.name));
+    button.disabled=!!v.error;
+    if(v.error){prev.innerHTML='<span class="error">'+v.error+'</span>';return v;}
+    const {hit,xp,bonus}=reward(state.week,enemy,v);
+    const tip=bonus?'Из них за победу +'+bonus+' XP':ex.id==='finisher'&&ex.name===baseName(ex.id)?'Повторы эспандера':ph.min+'–'+ph.max+' повт. по плану';
+    prev.innerHTML='<span class="hit">'+ic(hit?'sword':'check')+(hit?hit+' урона':'Враг побеждён')+'</span><span class="gain">'+ic('star')+'+'+xp+' XP</span><span class="details">'+tip+'</span>';
+    return v;
+  }
+  fields.addEventListener('input',()=>refresh(true));
+  rir.addEventListener('change',()=>refresh(true));
+  card.addEventListener('submit',e=>{
+    e.preventDefault();
+    if(!card.isConnected)return;
+    const v=refresh(true);
+    if(v.error){toast(v.error);return;}
+    completeSet(ex,v);
+  });
+  refresh(false);
+  return card;
+}
+function entryText(row){
+  return row.reps+' повт. · '+(row.kg?num(row.kg)+' кг':'без веса')+' · RIR '+rirName(row.rir);
+}
+// Закрытый шестинедельный план можно просмотреть, но нельзя зачесть вторично.
+function nextCycle(s){
+  const recap=tally(s);
+  if(!s.history.length&&!s.legacy.xp&&!s.legacy.streak&&!s.legacy.logs.length)return null;
+  const fresh=blank();
+  fresh.names={...s.names};
+  fresh.mode=s.mode;
+  fresh.bankXP=recap.xp.toString();
+  fresh.bankWins=(BigInt(s.bankWins)+BigInt(recap.wins)).toString();
+  const lines=recap.rows.slice().reverse().map(row=>
+    'Н'+row.week+' · '+dayOf(row.day).short+' · '+row.name+' · '+entryText(row)+' · −'+row.hit+' HP · +'+row.xp+' XP');
+  fresh.archive=[...s.archive,{
+    xp:(recap.xp-BigInt(s.bankXP)).toString(),wins:recap.wins,lines:lines.concat(s.legacy.logs)
+  }];
+  return fresh;
+}
+function showArchivedCycles(list){
+  for(let i=state.archive.length-1;i>=0;i--){
+    const cycle=state.archive[i],li=document.createElement('li');
+    const section=document.createElement('details'),title=document.createElement('summary');
+    title.textContent='Цикл '+(i+1)+' · +'+num(BigInt(cycle.xp))+' XP · Победы '+num(cycle.wins);
+    section.append(title);
+    section.ontoggle=()=>{
+      if(!section.open||section.children.length>1)return;
+      for(const text of cycle.lines){
+        const p=document.createElement('p');p.textContent=text;section.append(p);
+      }
+    };
+    li.append(section);list.append(li);
+  }
+}
+function drawLog(){
+  const rows=encounterRows(),rest=dayOf(state.day).rest;
+  const all=allLogs||rest;
+  $('undo').hidden=!rows.length||all;
+  $('logScope').textContent=all?'Текущий бой':'Все записи';
+  $('logScope').hidden=rest||(!all&&!stats.rows.length&&!state.legacy.logs.length&&!state.archive.length);
+  $('logTitle').textContent=all?'Весь журнал':'Журнал боя';
+  const shown=all?stats.rows:rows;
+  const xp=shown.reduce((s,x)=>s+x.xp,0),reps=shown.reduce((s,x)=>s+x.reps,0);
+  $('dayStats').textContent=all?'Всего '+num(stats.xp)+' XP':rows.length?num(reps)+' повт. · +'+num(xp)+' XP':dayOf(state.day).boss?'Рейд за пятницу и субботу':'Текущая тренировка';
+  const list=$('logList');list.replaceChildren();
+  for(const row of shown.slice().reverse()){
+    const label=row.name||baseName(row.id);
+    const line=document.createElement('li');
+    line.innerHTML='<div class="split"><div class="exercise-label"><strong></strong></div><span class="log-day">Н'+row.week+' · '+dayOf(row.day).short+'</span></div>'+
+      '<div class="log-entry"><span>'+entryText(row)+'</span><b>'+(row.hit?'−'+row.hit+' HP':'0 HP')+'</b><span class="positive">+'+row.xp+' XP</span></div>'+
+      (row.bonus?'<div class="sub gold">Победа · бонус '+row.bonus+' XP уже включён</div>':'');
+    line.dataset.index=String(row.index);
+    line.querySelector('strong').textContent=label;
+    line.querySelector('.exercise-label').append(editButton('Исправить подход «'+label+'»',()=>openEditor('set',row)));
+    list.append(line);
+  }
+  if(all)for(const text of state.legacy.logs){
+    const line=document.createElement('li');line.textContent=text;list.append(line);
+  }
+  if(all)showArchivedCycles(list);
+  if(!list.children.length){
+    const li=document.createElement('li');li.className='empty';
+    li.textContent=all?'В журнале пока нет подходов.':'Запиши первый подход. Здесь появятся повторения, вес, урон и опыт.';
+    list.append(li);
+  }
+  list.scrollTop=0;
+}
+function drawArena(d,enemy){
+  const src=imagePath(state.week,d.id),img=$('enemyImg'),arena=$('arena');
+  const lost=enemy.hp===0&&!d.rest;
+  if(img.getAttribute('src')!==src){
+    img.hidden=false;$('missing').hidden=true;$('artHint').hidden=true;
+    arena.style.removeProperty('--art');
+    img.alt=d.enemy;
+    img.onerror=()=>{
+      if(img.getAttribute('src')!==src)return;
+      img.hidden=true;$('missing').hidden=false;$('artHint').hidden=false;
+      $('artHint').textContent='Не найден '+src+'. Проверь папку images рядом с HTML.';
+      arena.style.removeProperty('--art');
+    };
+    img.onload=()=>{
+      if(img.getAttribute('src')!==src)return;
+      img.hidden=false;$('missing').hidden=true;$('artHint').hidden=true;
+      arena.style.setProperty('--art','url("'+src+'")');
+    };
+    img.src=src;
+  }
+  $('enemyType').textContent=d.rest?'День отдыха':d.boss?'Рейд · Пт–Сб':'Противник дня';
+  $('enemyName').textContent=d.enemy;
+  $('enemyHpText').innerHTML=d.rest?ic('check')+'Восстановление':lost?ic('check')+'Победа · 0 / '+enemy.maxHp+' HP':ic('heart')+enemy.hp+' / '+enemy.maxHp+' HP';
+  const hpRatio=d.rest?1:enemy.hp/enemy.maxHp;
+  $('hpRing').style.strokeDashoffset=String(100*(1-hpRatio));
+  $('hpRing').style.opacity=hpRatio?1:0;
+  $('fightNote').textContent=d.rest?'Сегодня без потери прогресса':lost?'За оставшиеся подходы начисляется XP':d.boss?'Общий запас HP на два дня · +60 XP':enemy.mode!==state.mode?'HP по первому подходу · '+enemy.mode+' мин':'За победу +25 XP';
+}
+function render(){
+  stats=tally(state);
+  const d=dayOf(state.day),ph=getPhase(state.week);
+  const enemy=battle();
+  document.body.dataset.phase=String(ph.id);
+  $('phaseCaption').textContent=ph.label+' · Неделя '+state.week+' из 6'+(state.archive.length?' · Цикл '+(state.archive.length+1):'');
+  renderLevel(stats.xp);
+  $('streakCount').textContent=num(BigInt(state.bankWins)+BigInt(stats.wins));
+  $('weekSelect').value=String(state.week);
+  for(const radio of document.querySelectorAll('input[name="mode"]'))radio.checked=radio.value===state.mode;
+  document.querySelectorAll('#dayTabs button').forEach((b,i)=>{
+    const day=DAYS[i],active=day.id===state.day;
+    b.classList.toggle('active',active);
+    b.setAttribute('aria-pressed',String(active));
+    b.classList.toggle('played',MOVES.some(x=>stats.done[setKey(state.week,day.id,x.id)]>0));
+  });
+  $('dayTitle').textContent=d.name;
+  $('daySubtitle').textContent=d.rest?'День отдыха':ph.min+'–'+ph.max+' повторений · RIR '+(ph.id===3?'4+':ph.preferred.join('–'));
+  const exercises=getExercises(state.week,state.day,state.mode).map(ex=>({...ex,name:planName(state,state.week,state.day,ex.id)}));
+  const done=exercises.reduce((s,x)=>s+Math.min(x.sets,stats.done[exerciseKey(x)]||0),0);
+  $('dayProgress').textContent=d.rest?'Лагерь':done+' / '+totalSets(state.week,state.day,state.mode)+' подходов';
+  $('exList').replaceChildren(...exercises.map(x=>exerciseCard(x,ph,enemy)));
+  $('rest').hidden=!d.rest;
+  if(d.rest){
+    const restPic=$('restPic');
+    restPic.onerror=()=>restPic.hidden=true;
+    restPic.onload=()=>restPic.hidden=false;
+    restPic.src=imagePath(state.week,d.id);
+  }
+  drawArena(d,enemy);
+  drawLog();
+}
+function navigate(change){
+  Object.assign(state,change);
+  if(!change.mode){
+    const previous=state.history.slice().reverse().find(e=>e.week===state.week&&e.day===state.day);
+    if(previous)state.mode=previous.mode;
+  }
+  allLogs=false;saveState();render();
+}
+for(let i=1;i<=6;i++)$('weekSelect').add(new Option('Неделя '+i,String(i)));
+for(const d of DAYS){
+  const b=document.createElement('button');b.textContent=d.short;
+  b.setAttribute('aria-label',d.name);b.title=d.name+' · '+d.enemy;
+  b.onclick=()=>navigate({day:d.id});$('dayTabs').append(b);
+}
+$('weekSelect').onchange=e=>navigate({week:Number(e.target.value)});
+$('modeSelect').onchange=e=>navigate({mode:e.target.value});
+$('undo').onclick=undo;
+$('logScope').onclick=()=>{allLogs=!allLogs;drawLog();};
+$('settings').onclick=()=>{
+  $('newCycle').disabled=!state.history.length&&!state.legacy.xp&&!state.legacy.streak&&!state.legacy.logs.length;
+  $('manage').showModal();
+};
+$('newCycle').onclick=()=>{
+  const next=nextCycle(state);
+  if(!next||!confirm('Начать новый шестинедельный цикл? Уровень, XP, победы и названия упражнений сохранятся. Записи этого цикла перейдут в архив и станут доступны только для чтения.'))return;
+  state=next;allLogs=false;saveState();render();$('manage').close();
+  toast('Начат цикл '+(state.archive.length+1)+' · Уровень '+num(levelProgress(stats.xp).level));
+};
+$('closeSettings').onclick=()=>$('manage').close();
+$('resetBtn').onclick=()=>{
+  if(!confirm('Удалить все циклы, журнал, победы и опыт и вернуться на уровень 1? Твои названия упражнений сохранятся.'))return;
+  blocked=false;state={...blank(),names:state.names};allLogs=false;saveState();render();$('manage').close();toast('Прогресс сброшен');
+};
+$('exportBtn').onclick=()=>{
+  const a=document.createElement('a');
+  const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));
+  a.href=url;a.download='GYM_RPG_Tracker_C'+(state.archive.length+1)+'_W'+state.week+'.json';
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+};
+$('importBtn').onclick=()=>$('jsonFile').click();
+$('jsonFile').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file)return;
+  let next;
+  try{
+    const raw=JSON.parse(await file.text());
+    next=restore(raw,raw.version===undefined);
+  }catch{alert('Не удалось прочитать копию GYM RPG Tracker. Текущие записи сохранены.');return;}
+  if(!confirm('Загрузить копию вместо текущих данных? В копии неделя '+next.week+', уровень '+num(levelProgress(tally(next).xp).level)+', всего '+num(tally(next).xp)+' XP.'))return;
+  state=next;allLogs=false;blocked=false;saveState();render();$('manage').close();toast('Прогресс загружен');
+};
+render();
+</script>
+</body>
+</html>
