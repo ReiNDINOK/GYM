@@ -232,9 +232,9 @@ try { if (localStorage.getItem('theme') === 'light') document.body.classList.add
 
   /* ---------- Список обновлений (новые — сверху) ---------- */
   const UPDATES = [
-    { v:'v 6.0.0', d:'REMASTERED' },
+    { v:'v 6.1.0', d:'Добавлен новый раздел с RPG-игрой' },
+    { v:'v 6.0.0', d:'Изменён основной дизайн всех вкладок' },
     { v:'v 5.2.1', d:'Переработан дизайн и расчёты раздела пульса и ИМТ' },
-    { v:'v 5.1.1', d:'Добавлен новый раздел пульса и ИМТ' }
   ];
   $('updates-list').innerHTML = UPDATES.map((u, i) =>
     `<li><span class="version">${u.v}</span><span class="desc">${u.d}</span>${i === 0 ? '<span class="new-tag">NEW</span>' : ''}</li>`
